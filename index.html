@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Su Hatırlatıcı & Spor</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Su Takip" />
+  <meta name="theme-color" content="#0b1120" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(20, 29, 48, 0.86);
+      --card-border: rgba(148, 163, 184, 0.14);
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --green: #30d158;
+      --orange: #ff9f0a;
+      --red: #ff453a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: radial-gradient(circle at top right, #0f213d 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      overscroll-behavior-y: contain;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 92px);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: grid; place-items: center; font-size: 20px;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+    .brand h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: -0.3px; }
+    .brand p { font-size: 11px; margin: 2px 0 0; color: var(--muted); }
+
+    .profile-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .card-title {
+      font-size: 15px; font-weight: 700; margin: 0 0 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .pwa-banner {
+      background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(14,165,233,0.08));
+      border: 1px solid rgba(56,189,248,0.35);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .pwa-banner strong { color: var(--accent); }
+
+    /* Water Ring */
+    .ring-wrap {
+      display: flex; flex-direction: column; align-items: center; padding: 10px 0 14px;
+      position: relative;
+    }
+    .ring-svg { width: 200px; height: 200px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: rgba(148,163,184,0.14); stroke-width: 14; }
+    .ring-fg {
+      fill: none; stroke: url(#waterGrad); stroke-width: 14;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.55s cubic-bezier(.22,1,.36,1);
+    }
+    .ring-center {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .ring-ml { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+    .ring-goal { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .ring-pct {
+      display: inline-block; margin-top: 6px; padding: 3px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(56,189,248,0.16); color: var(--accent);
+    }
+
+    .quick-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;
+    }
+    .btn {
+      border: none; border-radius: 14px; padding: 12px 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      color: var(--text); background: rgba(255,255,255,0.08);
+      transition: transform 0.1s, opacity 0.15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04121f; }
+    .btn-green { background: var(--green); color: #031f0a; }
+    .btn-orange { background: var(--orange); color: #1c1000; }
+    .btn-danger { background: rgba(255,69,58,0.18); color: #ff6b63; }
+    .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+
+    .custom-row { display: flex; gap: 8px; }
+    .input {
+      flex: 1; background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--card-border); border-radius: 12px;
+      color: var(--text); padding: 10px 12px; font-size: 15px; outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+
+    .event-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .event-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255,255,255,0.04); padding: 9px 12px; border-radius: 12px; font-size: 13px;
+    }
+
+    /* Workout */
+    .day-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .day-pill {
+      white-space: nowrap; padding: 8px 14px; border-radius: 999px;
+      background: rgba(255,255,255,0.07); color: var(--muted);
+      border: 1px solid transparent; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .day-pill.active {
+      background: rgba(56,189,248,0.18); color: var(--accent);
+      border-color: rgba(56,189,248,0.45);
+    }
+
+    .ex-card {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--card-border);
+      border-radius: 18px; padding: 10px; margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .ex-card.done { border-color: rgba(48,209,88,0.45); background: rgba(48,209,88,0.08); }
+    .ex-img {
+      width: 68px; height: 68px; border-radius: 12px; object-fit: cover;
+      background: #1e293b; flex-shrink: 0;
+    }
+    .ex-info { flex: 1; min-width: 0; }
+    .ex-name { font-size: 14px; font-weight: 700; margin: 0 0 3px; }
+    .ex-sets { font-size: 12px; color: var(--accent); font-weight: 600; }
+    .ex-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .ex-check {
+      width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+      border: 2px solid var(--muted); background: transparent;
+      color: #fff; font-size: 16px; display: grid; place-items: center; cursor: pointer;
+    }
+    .ex-card.done .ex-check { background: var(--green); border-color: var(--green); color: #03220a; }
+
+    /* iOS Wheel Picker */
+    .wheel-container {
+      position: relative;
+      display: flex; justify-content: center; align-items: center; gap: 8px;
+      height: 180px; overflow: hidden;
+      background: #14171f;
+      border-radius: 18px;
+      margin: 10px 0;
+      user-select: none;
+    }
+    .wheel-highlight {
+      position: absolute; left: 10px; right: 10px; top: 50%; transform: translateY(-50%);
+      height: 40px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+    }
+    .wheel-col {
+      width: 72px; height: 180px;
+      overflow-y: scroll; scroll-snap-type: y mandatory;
+      scrollbar-width: none; text-align: center;
+      position: relative; z-index: 2;
+    }
+    .wheel-col::-webkit-scrollbar { display: none; }
+    .wheel-pad { height: 70px; }
+    .wheel-item {
+      height: 40px; line-height: 40px;
+      scroll-snap-align: center;
+      font-size: 22px; font-weight: 600; color: #64748b;
+      transition: color 0.12s, transform 0.12s;
+    }
+    .wheel-item.selected { color: #ffffff; font-size: 25px; font-weight: 700; }
+    .wheel-sep { font-size: 22px; font-weight: 700; color: #94a3b8; z-index: 2; }
+    .wheel-lbl { font-size: 11px; color: var(--muted); text-align: center; margin-top: -4px; }
+
+    /* Switch */
+    .switch {
+      position: relative; display: inline-block; width: 50px; height: 30px; flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: #334155; border-radius: 30px; transition: 0.25s;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 24px; width: 24px; left: 3px; bottom: 3px;
+      background-color: white; border-radius: 50%; transition: 0.25s;
+    }
+    input:checked + .slider { background-color: var(--green); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    .alarm-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px; border-radius: 16px; background: rgba(255,255,255,0.04);
+      margin-bottom: 8px; gap: 10px;
+    }
+    .alarm-time { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+    .alarm-label { font-size: 12px; color: var(--muted); }
+
+    /* History */
+    .hist-card {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--card-border);
+      border-radius: 18px; padding: 14px; margin-bottom: 10px; cursor: pointer;
+    }
+    .hist-bar-bg {
+      height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08);
+      overflow: hidden; margin: 8px 0;
+    }
+    .hist-bar-fg { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: rgba(255,255,255,0.08); color: var(--text); margin: 2px 4px 2px 0;
+    }
+    .badge-green { background: rgba(48,209,88,0.18); color: var(--green); }
+
+    /* Bottom Tab Bar */
+    .tabbar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(11, 17, 32, 0.9);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--card-border);
+      display: flex; justify-content: space-around;
+      padding: 8px 6px calc(var(--safe-bottom) + 4px);
+      z-index: 50;
+    }
+    .tab-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 10px;
+    }
+    .tab-btn span.ico { font-size: 20px; }
+    .tab-btn.active { color: var(--accent); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: none; align-items: flex-end; justify-content: center;
+      z-index: 100; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 500px; max-height: 86vh; overflow-y: auto;
+      background: #111827; border: 1px solid var(--card-border);
+      border-radius: 24px; padding: 18px;
+      margin-bottom: var(--safe-bottom);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">💧</div>
+        <div>
+          <h1>Su & Spor Takip</h1>
+          <p id="todaySubtitle">Yükleniyor...</p>
+        </div>
+      </div>
+      <button class="profile-pill" onclick="openProfileModal()">
+        <span>👤</span>
+        <span id="profileNamePill">Profil</span>
+      </button>
+    </div>
+
+    <!-- iPhone PWA Install Hint (hidden when running in standalone home screen mode) -->
+    <div id="pwaInstallBanner" class="pwa-banner hidden">
+      <strong>📲 iPhone Ana Ekrana Ekle:</strong> Safari alt menüden <strong>Paylaş (⬆️) → Ana Ekrana Ekle</strong>'ye basın. Masaüstü uygulaması olur ve bildirimler aktifleşir!
+    </div>
+
+    <!-- TAB 1: SU TAKİBİ -->
+    <section id="tab-water">
+      <div class="card">
+        <div class="card-title">
+          <span>Günlük Su Hedefi</span>
+          <span id="midnightCountdown" style="font-size:12px;color:var(--muted);font-weight:500;">00:00 sıfırlama</span>
+        </div>
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 200 200">
+            <defs>
+              <linearGradient id="waterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0ea5e9" />
+                <stop offset="100%" stop-color="#38bdf8" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="100" cy="100" r="84" />
+            <circle id="waterRingFg" class="ring-fg" cx="100" cy="100" r="84" stroke-dasharray="527.79" stroke-dashoffset="527.79" />
+          </svg>
+          <div class="ring-center">
+            <div class="ring-ml" id="waterMlText">0 ml</div>
+            <div class="ring-goal" id="waterGoalText">/ 3000 ml</div>
+            <div class="ring-pct" id="waterPctText">%0</div>
+          </div>
+        </div>
+
+        <div class="quick-grid">
+          <button class="btn btn-primary" onclick="addWater(250)">+250 ml<br><small style="font-weight:500">1 Bardak</small></button>
+          <button class="btn btn-primary" onclick="addWater(500)">+500 ml<br><small style="font-weight:500">Şişe</small></button>
+          <button class="btn btn-primary" onclick="addWater(1500)">+1.5 L<br><small style="font-weight:500">Büyük</small></button>
+        </div>
+
+        <div class="custom-row">
+          <input id="customMlInput" class="input" type="number" inputmode="numeric" placeholder="Özel miktar (ml)" />
+          <button class="btn" onclick="addCustomWater()">Ekle</button>
+          <button class="btn btn-danger" onclick="undoWater()" title="Son ekleneni geri al">↩️</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Bugünkü İçimler</span>
+          <span id="todayDrinkCount" style="font-size:12px;color:var(--muted);">0 kayıt</span>
+        </div>
+        <div id="todayEventsList" class="event-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SPOR TAKİBİ -->
+    <section id="tab-workout" class="hidden">
+      <div class="day-pills" id="workoutDayPills"></div>
+      <div class="card">
+        <div class="card-title">
+          <div>
+            <div id="workoutTitle" style="font-size:17px;">PUSH GÜNÜ</div>
+            <div id="workoutSub" style="font-size:12px;color:var(--muted);font-weight:400;">Göğüs, Omuz, Triceps</div>
+          </div>
+          <span id="workoutProgressBadge" class="badge badge-green">0 / 0</span>
+        </div>
+        <div id="workoutList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SAATLER & BİLDİRİMLER -->
+    <section id="tab-alarms" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>🔔 iPhone Bildirim Durumu</span>
+          <span id="pushStatusBadge" class="badge">Kontrol ediliyor</span>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.45;">
+          Uygulamayı iPhone Ana Ekranınıza ekledikten sonra aşağıdaki butona basarak sunucu üzerinden telefonunuza gerçek bildirim gelmesini aktif edin.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" style="flex:1" onclick="enablePush()">🔔 Bildirimleri Aç</button>
+          <button class="btn" onclick="sendTestPush()">⚡ Test Bildirimi</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>⏱️ Aralıklı Sayaç (Apple Çark)</span>
+          <label class="switch">
+            <input type="checkbox" id="intervalSwitch" onchange="saveIntervalSettings()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div style="display:flex;justify-content:center;gap:40px;font-size:11px;color:var(--muted);margin-bottom:-4px;">
+          <span>SAAT</span><span>DAKİKA</span><span>SANİYE</span>
+        </div>
+        <div class="wheel-container">
+          <div class="wheel-highlight"></div>
+          <div class="wheel-col" id="ivHourCol"></div>
+          <span class="wheel-sep">:</span>
+          <div class="wheel-col" id="ivMinCol"></div>
+          <span class="wheel-sep">:</span>
+          <div class="wheel-col" id="ivSecCol"></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn btn-sm btn-orange" onclick="setIntervalPreset(0,0,10)">⚡ 10 Sn (Test)</button>
+          <button class="btn btn-sm" onclick="setIntervalPreset(0,30,0)">30 Dk</button>
+          <button class="btn btn-sm" onclick="setIntervalPreset(1,0,0)">1 Sa</button>
+          <button class="btn btn-sm" onclick="setIntervalPreset(2,42,0)">2 Sa 42 Dk</button>
+          <button class="btn btn-sm" onclick="setIntervalPreset(3,0,0)">3 Sa</button>
+        </div>
+        <div id="intervalCountdownText" style="text-align:center;font-size:13px;color:var(--accent);font-weight:600;">
+          Sayaç pasif
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>⏰ Günlük Su Alarmları</span>
+          <button class="btn btn-sm btn-primary" onclick="openAlarmModal()">+ Alarm Ekle</button>
+        </div>
+        <div id="alarmsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HAFIZA (GEÇMİŞ GÜNLER) -->
+    <section id="tab-history" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>📅 Geçmiş Günler Hafızası</span>
+          <span style="font-size:12px;color:var(--accent);">Her gün 00:00'da yenilenir</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:0;">
+          Bu ekrandaki veriler yalnızca <strong>bu cihaza özeldir</strong>. Saat 00:00 olduğunda yeni gün sıfırdan başlar, önceki günlerin su ve spor kayıtları aşağıda saklanır.
+        </p>
+      </div>
+      <div id="historyList"></div>
+    </section>
+  </div>
+
+  <!-- BOTTOM TAB BAR -->
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="water" onclick="switchTab('water')">
+      <span class="ico">💧</span><span>Su Takibi</span>
+    </button>
+    <button class="tab-btn" data-tab="workout" onclick="switchTab('workout')">
+      <span class="ico">🏋️‍♂️</span><span>Spor</span>
+    </button>
+    <button class="tab-btn" data-tab="alarms" onclick="switchTab('alarms')">
+      <span class="ico">⏱️</span><span>Saatler</span>
+    </button>
+    <button class="tab-btn" data-tab="history" onclick="switchTab('history')">
+      <span class="ico">📅</span><span>Hafıza</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: EXERCISE DETAIL -->
+  <div id="exerciseModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('exerciseModal')">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="exModalTitle" style="margin:0;font-size:18px;">Hareket</h3>
+        <button class="btn btn-sm" onclick="closeModal('exerciseModal')">✕</button>
+      </div>
+      <img id="exModalImg" src="" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:16px;margin-bottom:12px;background:#1e293b;" />
+      <div style="font-size:13px;color:var(--accent);font-weight:700;margin-bottom:6px;" id="exModalSets"></div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;" id="exModalMuscles"></div>
+      <h4 style="margin:0 0 8px;font-size:14px;">Nasıl Yapılır?</h4>
+      <ol id="exModalSteps" style="padding-left:18px;margin:0 0 16px;font-size:13px;line-height:1.55;color:#e2e8f0;"></ol>
+      <button id="exModalToggleBtn" class="btn btn-green" style="width:100%" onclick="toggleExerciseFromModal()">Tamamlandı İşaretle</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD ALARM -->
+  <div id="alarmModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('alarmModal')">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;font-size:18px;">⏰ Yeni Su Alarmı</h3>
+        <button class="btn btn-sm" onclick="closeModal('alarmModal')">✕</button>
+      </div>
+      <div class="wheel-container">
+        <div class="wheel-highlight"></div>
+        <div class="wheel-col" id="alHourCol"></div>
+        <span class="wheel-sep">:</span>
+        <div class="wheel-col" id="alMinCol"></div>
+      </div>
+      <input id="alarmLabelInput" class="input" style="width:100%;margin-bottom:10px;" placeholder="Alarm adı (örn. Akşam Suyu)" value="Su İçme Vakti" />
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+        <button class="btn btn-sm" onclick="document.getElementById('alarmLabelInput').value='⚡ 05:40 Özel'; scrollWheelTo('alHourCol',5); scrollWheelTo('alMinCol',40);">⚡ 05:40</button>
+        <button class="btn btn-sm" onclick="document.getElementById('alarmLabelInput').value='Sabah Suyu'">Sabah Suyu</button>
+        <button class="btn btn-sm" onclick="document.getElementById('alarmLabelInput').value='Antrenman Öncesi'">Antrenman Öncesi</button>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="createAlarm()">Alarmı Kaydet</button>
+    </div>
+  </div>
+
+  <!-- MODAL: PROFILE -->
+  <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('profileModal')">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="profileModalTitle" style="margin:0;font-size:18px;">👤 Cihaz Profili</h3>
+        <button class="btn btn-sm" onclick="closeModal('profileModal')">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.45;">
+        Giriş bilgisi veya şifre gerekmez. Tüm veriler yalnızca <strong>sizin telefonunuza</strong> özel tutulur, diğer kullanıcılar sizin verilerinizi göremez.
+      </p>
+      <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">İsim / Profil Adı</label>
+      <input id="profNameInput" class="input" style="width:100%;margin-bottom:10px;" placeholder="Örn: Ahmed" />
+      <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Günlük Su Hedefi (ml)</label>
+      <input id="profGoalInput" class="input" type="number" inputmode="numeric" style="width:100%;margin-bottom:12px;" value="3000" />
+      <button class="btn btn-primary" style="width:100%;margin-bottom:14px;" onclick="saveProfile()">Profili Kaydet</button>
+
+      <div style="border-top:1px solid var(--card-border);padding-top:12px;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Cihaz Kimlik Kodu (İsteğe bağlı yedek / Safari ↔ Ana Ekran eşleştirme):</div>
+        <div style="display:flex;gap:6px;">
+          <input id="deviceIdInput" class="input" style="font-size:11px;" />
+          <button class="btn btn-sm" onclick="switchDeviceCode()">Bağla</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HISTORY DAY DETAILS -->
+  <div id="historyModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('historyModal')">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="histModalTitle" style="margin:0;font-size:18px;">Gün Detayı</h3>
+        <button class="btn btn-sm" onclick="closeModal('historyModal')">✕</button>
+      </div>
+      <div id="histModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const BASE_IMG_URL = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+    const WORKOUT_DATA = {
+      pazartesi: {
+        label: 'Pazartesi',
+        title: 'PUSH GÜNÜ',
+        sub: 'Göğüs, Omuz, Triceps Odaklı',
+        exercises: [
+          { id: 'p1', name: 'Bench Press', sets: '3 x 6-8', image: BASE_IMG_URL + 'Barbell_Bench_Press_-_Medium_Grip/0.jpg', muscles: 'Büyük Göğüs Kası, Ön Omuz, Triceps', instructions: ['Düz sehpaya uzanın, kürek kemiklerinizi arkada birleştirip sehpa yüzeyine sabitleyin.', 'Barı omuz genişliğinden biraz daha geniş tutuşla kavrayın.', 'Nefes alarak barı alt göğüs hizanıza kontrollü şekilde indirin.', 'Nefes vererek barı patlayıcı şekilde yukarı itin.'] },
+          { id: 'p2', name: 'Incline Dumbbell Press', sets: '3 x 8-10', image: BASE_IMG_URL + 'Incline_Dumbbell_Press/0.jpg', muscles: 'Üst Göğüs, Ön Omuz, Triceps', instructions: ['Sehpayı 30-45 derece eğimli hale getirin.', 'Dambılları omuz hizanıza kaldırın.', 'Dirsekleri hafif içeri kırarak dambılları üst göğüse indirin.', 'Üst göğsü sıkarak yukarı itin.'] },
+          { id: 'p3', name: 'Cable Fly', sets: '2 x 12-15', image: BASE_IMG_URL + 'Cable_Crossover/0.jpg', muscles: 'Göğüs İzolasyonu', instructions: ['Kablo makaralarının ortasında hafif öne eğilin.', 'Dirseklerinizi hafif bükülü sabit tutun.', 'Kolları göğsün önünde kucaklar gibi birleştirip 1 saniye sıkın.'] },
+          { id: 'p4', name: 'Dumbbell Overhead Press', sets: '2 x 8-10', image: BASE_IMG_URL + 'Dumbbell_Shoulder_Press/0.jpg', muscles: 'Ön ve Yan Omuz, Triceps', instructions: ['Sırt destekli sehpada dik oturun, dambılları kulak hizanızda tutun.', 'Nefes vererek başınızın üstüne itin.', 'Yavaşça geri indirin.'] },
+          { id: 'p5', name: 'Lateral Raise', sets: '3 x 12-15', image: BASE_IMG_URL + 'Seated_Side_Lateral_Raise/0.jpg', muscles: 'Yan Omuz (Lateral Deltoid)', instructions: ['Dambılları yanınızda tutun, dirsekleri hafif bükün.', 'Omuz hizasına kadar yanlara açın.', 'Sallanmadan 2 saniyede indirin.'] },
+          { id: 'p6', name: 'Rope Triceps Pushdown', sets: '3 x 10-12', image: BASE_IMG_URL + 'Triceps_Pushdown_-_Rope_Attachment/0.jpg', muscles: 'Triceps Lateral ve Medial Başları', instructions: ['Halatı kavrayın, dirsekleri gövdenize sabitleyin.', 'Halatı aşağı düz itin ve en altta iki ucu dışa açın.'] },
+          { id: 'p7', name: 'Overhead Cable Triceps Extension', sets: '2 x 10-15', image: BASE_IMG_URL + 'Standing_Overhead_Barbell_Triceps_Extension/0.jpg', muscles: 'Triceps Uzun Baş', instructions: ['Halatı başınızın arkasında tutun.', 'Dirsekleri sabit tutup kolları öne/yukarı açın.'] }
+        ]
+      },
+      sali: {
+        label: 'Salı',
+        title: 'LEGS & ABS',
+        sub: 'Ön Bacak, Kalf ve Karın Odaklı',
+        exercises: [
+          { id: 's1', name: 'Squat veya Leg Press', sets: '3 x 6-10', image: BASE_IMG_URL + 'Barbell_Full_Squat/0.jpg', muscles: 'Quadriceps, Kalça, Hamstring', instructions: ['Ayakları omuz genişliğinde açın.', 'Göğsü dik tutarak kalçanızı geriye ve aşağı indirin.', 'Topuklardan güç alarak kalkın.'] },
+          { id: 's2', name: 'Bulgarian Split Squat', sets: '2 x 8-12 (her bacak)', image: BASE_IMG_URL + 'Split_Squats/0.jpg', muscles: 'Quadriceps, Gluteus, Denge', instructions: ['Bir ayağınızı arkadaki sehpaya koyun.', 'Ön diz 90 derece bükülene kadar çömelin ve topuktan kalkın.'] },
+          { id: 's3', name: 'Leg Extension', sets: '2 x 12-15', image: BASE_IMG_URL + 'Leg_Extensions/0.jpg', muscles: 'Quadriceps İzolasyonu', instructions: ['Bacaklarınızı yukarı uzatıp en üstte 1 saniye sıkıştırın.'] },
+          { id: 's4', name: 'Calf Raise', sets: '3 x 12-20', image: BASE_IMG_URL + 'Standing_Calf_Raises/0.jpg', muscles: 'Baldır Kasları', instructions: ['Topukları aşağı sarkıtıp gerdirin, parmak ucunda en tepeye yükselin.'] },
+          { id: 's5', name: 'Hanging Knee Raise', sets: '3 x 10-15', image: BASE_IMG_URL + 'Hanging_Leg_Raise/0.jpg', muscles: 'Alt Karın', instructions: ['Barfikste asılın ve sallanmadan dizlerinizi göğsünüze çekin.'] },
+          { id: 's6', name: 'Cable Crunch', sets: '2 x 12-20', image: BASE_IMG_URL + 'Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists/0.jpg', muscles: 'Üst ve Orta Karın', instructions: ['Makaranın önüne diz çöküp karın kaslarınızla öne bükülün.'] }
+        ]
+      },
+      persembe: {
+        label: 'Perşembe',
+        title: 'PULL & BICEPS',
+        sub: 'Sırt, Biceps ve Bilek Odaklı',
+        exercises: [
+          { id: 'pr1', name: 'Barbell / Dumbbell Row', sets: '3 x 8-10', image: BASE_IMG_URL + 'Bent_Over_Barbell_Row/0.jpg', muscles: 'Latissimus Dorsi, Orta Sırt', instructions: ['Gövdenizi 45 derece öne eğin, barı göbek deliğinize çekip kürek kemiklerini sıkın.'] },
+          { id: 'pr2', name: 'Lat Pulldown', sets: '3 x 8-12', image: BASE_IMG_URL + 'Wide-Grip_Lat_Pulldown/0.jpg', muscles: 'Sırt Genişliği, Biceps', instructions: ['Barı geniş tutuşla üst göğse doğru çekin.'] },
+          { id: 'pr3', name: 'Reverse Pec Deck / Face Pull', sets: '3 x 12-15', image: BASE_IMG_URL + 'Face_Pull/0.jpg', muscles: 'Arka Omuz, Üst Sırt', instructions: ['Halatı yüzünüze doğru çekip arka omuzu sıkıştırın.'] },
+          { id: 'pr4', name: 'Incline Dumbbell Curl', sets: '3 x 10-12', image: BASE_IMG_URL + 'Alternate_Incline_Dumbbell_Curl/0.jpg', muscles: 'Biceps Uzun Baş', instructions: ['Eğimli sehpada kolları sarkıtıp dambılları yukarı bükün.'] },
+          { id: 'pr5', name: 'Preacher Curl', sets: '2 x 10-12', image: BASE_IMG_URL + 'Cable_Preacher_Curl/0.jpg', muscles: 'Biceps Kısa Baş', instructions: ['Kolları pede dayayıp sadece ön kolla ağırlığı kaldırın.'] },
+          { id: 'pr6', name: 'Rising (Kemer / Dambıl)', sets: '2 x 10-15', image: BASE_IMG_URL + 'Cable_Wrist_Curl/0.jpg', muscles: 'Bilek Kaldırma Kuvveti', instructions: ['Baş parmak yukarı bakacak şekilde bileği yukarı kaldırın.'] },
+          { id: 'pr7', name: 'Cable Wrist Curl', sets: '2 x 10-15', image: BASE_IMG_URL + 'Cable_Wrist_Curl/0.jpg', muscles: 'Bilek Bükücü Kaslar', instructions: ['Avuç içi yukarı bakarken sadece bileği içeri bükün.'] }
+        ]
+      },
+      cuma: {
+        label: 'Cuma',
+        title: 'POSTERIOR & UPPER',
+        sub: 'Arka Bacak, Üst Gövde ve Bilek',
+        exercises: [
+          { id: 'c1', name: 'Romanian Deadlift (RDL)', sets: '3 x 8-10', image: BASE_IMG_URL + 'Romanian_Deadlift/0.jpg', muscles: 'Arka Bacak, Kalça, Bel', instructions: ['Kalçayı geriye iterek ağırlığı bacak boyunca indirin, arka bacağı gerdirin.'] },
+          { id: 'c2', name: 'Leg Curl', sets: '3 x 10-15', image: BASE_IMG_URL + 'Lying_Leg_Curls/0.jpg', muscles: 'Hamstrings', instructions: ['Yüzüstü makinede topukları kalçaya doğru çekin.'] },
+          { id: 'c3', name: 'Incline Dumbbell Press', sets: '2 x 8-12', image: BASE_IMG_URL + 'Incline_Dumbbell_Press/0.jpg', muscles: 'Üst Göğüs, Ön Omuz', instructions: ['Eğimli sehpada dambılları üst göğüs hizasına indirip yukarı itin.'] },
+          { id: 'c4', name: 'Lateral Raise', sets: '2 x 12-15', image: BASE_IMG_URL + 'Seated_Side_Lateral_Raise/0.jpg', muscles: 'Yan Omuz', instructions: ['Dambılları yanlara omuz hizasına yükseltin.'] },
+          { id: 'c5', name: 'Hammer Curl', sets: '2 x 10-12', image: BASE_IMG_URL + 'Alternate_Hammer_Curl/0.jpg', muscles: 'Brachialis, Kol Kalınlığı', instructions: ['Avuç içleri birbirine bakacak şekilde dambılları bükün.'] },
+          { id: 'c6', name: 'Pronation', sets: '2 x 10-15', image: BASE_IMG_URL + 'Cable_Wrist_Curl/0.jpg', muscles: 'Pronator Kaslar', instructions: ['Avuç içini içeri ve yere doğru çevirin.'] },
+          { id: 'c7', name: 'Reverse Wrist Curl', sets: '2 x 12-15', image: BASE_IMG_URL + 'Seated_Palms-Down_Barbell_Wrist_Curl/0.jpg', muscles: 'Ön Kol Üst Kasları', instructions: ['Avuç içleri yere bakarken bilekleri yukarı kaldırın.'] },
+          { id: 'c8', name: 'Farmer’s Walk', sets: '2 x 20-30 sn', image: BASE_IMG_URL + 'Farmers_Walk/0.jpg', muscles: 'Kavrama Gücü, Trapez', instructions: ['Ağır dambıllarla dik durarak yürüyün.'] }
+        ]
+      }
+    };
+
+    let DEVICE_ID = localStorage.getItem('su_device_id');
+    if (!DEVICE_ID) {
+      const m = document.cookie.match(/(?:^|; )su_device_id=([^;]+)/);
+      DEVICE_ID = m ? decodeURIComponent(m[1]) : ('dev_' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now()));
+      localStorage.setItem('su_device_id', DEVICE_ID);
+    }
+
+    let appState = null;
+    let selectedWorkoutDay = 'pazartesi';
+    let currentModalEx = null;
+    let swRegistration = null;
+    let ivValues = { hours: 2, minutes: 0, seconds: 0 };
+    let alValues = { hour: 8, minute: 0 };
+
+    // Auto-select Turkish weekday workout day if matches
+    const wd = new Date().getDay();
+    if (wd === 2) selectedWorkoutDay = 'sali';
+    else if (wd === 4) selectedWorkoutDay = 'persembe';
+    else if (wd === 5) selectedWorkoutDay = 'cuma';
+
+    async function api(path, method = 'GET', body = null) {
+      const opts = {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Device-Id': DEVICE_ID
+        }
+      };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(path, opts);
+      const data = await res.json();
+      if (data.device_id && data.device_id !== DEVICE_ID) {
+        DEVICE_ID = data.device_id;
+        localStorage.setItem('su_device_id', DEVICE_ID);
+      }
+      return data;
+    }
+
+    function switchTab(name) {
+      ['water', 'workout', 'alarms', 'history'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === name);
+      });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function formatDateTr(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+    }
+
+    function initWheel(colId, maxVal, initialVal, onSelect) {
+      const el = document.getElementById(colId);
+      let html = '<div class="wheel-pad"></div>';
+      for (let i = 0; i <= maxVal; i++) {
+        html += `<div class="wheel-item" data-val="${i}">${String(i).padStart(2, '0')}</div>`;
+      }
+      html += '<div class="wheel-pad"></div>';
+      el.innerHTML = html;
+
+      let scrollTimer = null;
+      const updateHighlight = () => {
+        const idx = Math.round(el.scrollTop / 40);
+        const clamped = Math.max(0, Math.min(maxVal, idx));
+        el.querySelectorAll('.wheel-item').forEach((item, i) => {
+          item.classList.toggle('selected', i === clamped);
+        });
+        return clamped;
+      };
+      el.addEventListener('scroll', () => {
+        const val = updateHighlight();
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => onSelect(val), 180);
+      });
+      setTimeout(() => scrollWheelTo(colId, initialVal), 20);
+    }
+
+    function scrollWheelTo(colId, val) {
+      const el = document.getElementById(colId);
+      if (!el) return;
+      el.scrollTop = val * 40;
+      el.querySelectorAll('.wheel-item').forEach((item, i) => {
+        item.classList.toggle('selected', i === val);
+      });
+    }
+
+    function renderAll() {
+      if (!appState) return;
+      document.getElementById('profileNamePill').textContent = appState.profile.name;
+      document.getElementById('todaySubtitle').textContent = formatDateTr(appState.today);
+      document.getElementById('deviceIdInput').value = DEVICE_ID;
+
+      // Water Ring
+      const ml = appState.today_data.water_ml;
+      const goal = appState.today_data.water_goal_ml || 3000;
+      const pct = Math.min(100, Math.round((ml / goal) * 100));
+      const circum = 2 * Math.PI * 84; // 527.79
+      const offset = circum - (circum * pct) / 100;
+      document.getElementById('waterRingFg').style.strokeDashoffset = offset;
+      document.getElementById('waterMlText').textContent = ml + ' ml';
+      document.getElementById('waterGoalText').textContent = '/ ' + goal + ' ml';
+      document.getElementById('waterPctText').textContent = '%' + pct;
+
+      // Today water events
+      const events = appState.today_data.water_events || [];
+      document.getElementById('todayDrinkCount').textContent = events.length + ' kayıt';
+      const evHtml = events.length
+        ? events.map(e => `<div class="event-item"><span>💧 Su İçildi</span><strong>+${e.ml} ml • ${e.time}</strong></div>`).join('')
+        : `<div style="text-align:center;color:var(--muted);font-size:13px;padding:12px;">Bugün henüz su kaydı yok.</div>`;
+      document.getElementById('todayEventsList').innerHTML = evHtml;
+
+      // Workout
+      renderWorkout();
+
+      // Alarms & Interval
+      const iv = appState.interval || { enabled: 0, hours: 2, minutes: 0, seconds: 0 };
+      ivValues = { hours: iv.hours, minutes: iv.minutes, seconds: iv.seconds };
+      document.getElementById('intervalSwitch').checked = !!iv.enabled;
+      scrollWheelTo('ivHourCol', iv.hours);
+      scrollWheelTo('ivMinCol', iv.minutes);
+      scrollWheelTo('ivSecCol', iv.seconds);
+
+      const alarmsHtml = (appState.alarms || []).length
+        ? appState.alarms.map(a => `
+          <div class="alarm-row">
+            <div>
+              <div class="alarm-time">${String(a.hour).padStart(2,'0')}:${String(a.minute).padStart(2,'0')}</div>
+              <div class="alarm-label">${a.label}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <label class="switch">
+                <input type="checkbox" ${a.enabled ? 'checked' : ''} onchange="toggleAlarm('${a.id}')">
+                <span class="slider"></span>
+              </label>
+              <button class="btn btn-sm btn-danger" onclick="deleteAlarm('${a.id}')">🗑️</button>
+            </div>
+          </div>`).join('')
+        : '<div style="color:var(--muted);font-size:13px;">Kayıtlı alarm yok.</div>';
+      document.getElementById('alarmsList').innerHTML = alarmsHtml;
+
+      // Push Status
+      const badge = document.getElementById('pushStatusBadge');
+      if (appState.push_enabled) {
+        badge.textContent = 'Aktif ✅';
+        badge.className = 'badge badge-green';
+      } else {
+        badge.textContent = 'Kapalı ⚠️';
+        badge.className = 'badge';
+      }
+
+      // History
+      renderHistory();
+    }
+
+    function renderWorkout() {
+      const pills = Object.keys(WORKOUT_DATA).map(k =>
+        `<button class="day-pill ${k === selectedWorkoutDay ? 'active' : ''}" onclick="selectedWorkoutDay='${k}';renderWorkout();">${WORKOUT_DATA[k].label}</button>`
+      ).join('');
+      document.getElementById('workoutDayPills').innerHTML = pills;
+
+      const day = WORKOUT_DATA[selectedWorkoutDay];
+      document.getElementById('workoutTitle').textContent = day.title;
+      document.getElementById('workoutSub').textContent = day.sub;
+
+      const doneIds = new Set((appState.today_data.completed_exercises || []).map(x => typeof x === 'string' ? x : x.id));
+      let doneCount = 0;
+      const listHtml = day.exercises.map(ex => {
+        const isDone = doneIds.has(ex.id);
+        if (isDone) doneCount++;
+        return `
+          <div class="ex-card ${isDone ? 'done' : ''}" onclick="openExerciseModal('${selectedWorkoutDay}','${ex.id}')">
+            <img class="ex-img" src="${ex.image}" alt="${ex.name}" loading="lazy" />
+            <div class="ex-info">
+              <div class="ex-name">${ex.name}</div>
+              <div class="ex-sets">${ex.sets}</div>
+              <div class="ex-hint">Yapılışını görmek için dokun</div>
+            </div>
+            <button class="ex-check" onclick="event.stopPropagation();toggleExercise('${ex.id}','${ex.name.replace(/'/g,"\\'")}')">${isDone ? '✓' : ''}</button>
+          </div>`;
+      }).join('');
+      document.getElementById('workoutList').innerHTML = listHtml;
+      document.getElementById('workoutProgressBadge').textContent = `${doneCount} / ${day.exercises.length}`;
+    }
+
+    function openExerciseModal(dayKey, exId) {
+      const ex = WORKOUT_DATA[dayKey].exercises.find(e => e.id === exId);
+      if (!ex) return;
+      currentModalEx = ex;
+      document.getElementById('exModalTitle').textContent = ex.name;
+      document.getElementById('exModalImg').src = ex.image;
+      document.getElementById('exModalSets').textContent = 'Set / Tekrar: ' + ex.sets;
+      document.getElementById('exModalMuscles').textContent = 'Hedef Kaslar: ' + ex.muscles;
+      document.getElementById('exModalSteps').innerHTML = ex.instructions.map(s => `<li>${s}</li>`).join('');
+      const doneIds = new Set((appState.today_data.completed_exercises || []).map(x => typeof x === 'string' ? x : x.id));
+      const isDone = doneIds.has(ex.id);
+      const btn = document.getElementById('exModalToggleBtn');
+      btn.textContent = isDone ? 'Tamamlandı (Geri Al)' : '✓ Tamamlandı İşaretle';
+      openModal('exerciseModal');
+    }
+
+    async function toggleExerciseFromModal() {
+      if (!currentModalEx) return;
+      await toggleExercise(currentModalEx.id, currentModalEx.name);
+      closeModal('exerciseModal');
+    }
+
+    async function toggleExercise(exId, exName) {
+      appState = await api('/api/workout/toggle', 'POST', { exercise_id: exId, exercise_name: exName });
+      renderAll();
+    }
+
+    function renderHistory() {
+      const rows = appState.history || [];
+      if (!rows.length) {
+        document.getElementById('historyList').innerHTML = '<div class="card">Henüz kayıt bulunamadı.</div>';
+        return;
+      }
+      const html = rows.map((h, idx) => {
+        const goal = h.water_goal_ml || 3000;
+        const pct = Math.min(100, Math.round((h.water_ml / goal) * 100));
+        const exCount = (h.completed_exercises || []).length;
+        const isToday = h.date === appState.today;
+        return `
+          <div class="hist-card" onclick="openHistoryDetail(${idx})">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${isToday ? '🟢 Bugün — ' : ''}${formatDateTr(h.date)}</strong>
+              <span class="badge ${pct >= 100 ? 'badge-green' : ''}">%${pct}</span>
+            </div>
+            <div class="hist-bar-bg"><div class="hist-bar-fg" style="width:${pct}%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+              <span>💧 ${h.water_ml} / ${goal} ml (${(h.water_events||[]).length} içim)</span>
+              <span>🏋️‍♂️ ${exCount} hareket</span>
+            </div>
+          </div>`;
+      }).join('');
+      document.getElementById('historyList').innerHTML = html;
+    }
+
+    function openHistoryDetail(idx) {
+      const h = appState.history[idx];
+      if (!h) return;
+      document.getElementById('histModalTitle').textContent = formatDateTr(h.date);
+      const exHtml = (h.completed_exercises || []).length
+        ? h.completed_exercises.map(x => `<span class="badge badge-green">✓ ${typeof x === 'string' ? x : (x.name + (x.time ? ' ('+x.time+')' : ''))}</span>`).join('')
+        : '<span style="color:var(--muted);font-size:13px;">O gün spor kaydı yok.</span>';
+      const wHtml = (h.water_events || []).length
+        ? h.water_events.map(e => `<div class="event-item"><span>💧 Su</span><strong>+${e.ml} ml • ${e.time}</strong></div>`).join('')
+        : '<span style="color:var(--muted);font-size:13px;">Su içim kaydı yok.</span>';
+      document.getElementById('histModalBody').innerHTML = `
+        <div style="margin-bottom:14px;">
+          <div style="font-size:14px;font-weight:700;margin-bottom:6px;">💧 Su Toplamı: ${h.water_ml} / ${h.water_goal_ml} ml</div>
+          <div class="event-list">${wHtml}</div>
+        </div>
+        <div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:6px;">🏋️‍♂️ Tamamlanan Spor Hareketleri</div>
+          <div>${exHtml}</div>
+        </div>`;
+      openModal('historyModal');
+    }
+
+    async function addWater(ml) {
+      appState = await api('/api/water/add', 'POST', { ml });
+      renderAll();
+    }
+    async function addCustomWater() {
+      const inp = document.getElementById('customMlInput');
+      const ml = parseInt(inp.value, 10);
+      if (!ml || ml <= 0) return;
+      inp.value = '';
+      await addWater(ml);
+    }
+    async function undoWater() {
+      appState = await api('/api/water/undo', 'POST', {});
+      renderAll();
+    }
+
+    async function saveIntervalSettings() {
+      const enabled = document.getElementById('intervalSwitch').checked;
+      appState = await api('/api/interval', 'POST', {
+        enabled,
+        hours: ivValues.hours,
+        minutes: ivValues.minutes,
+        seconds: ivValues.seconds
+      });
+      renderAll();
+    }
+
+    async function setIntervalPreset(h, m, s) {
+      ivValues = { hours: h, minutes: m, seconds: s };
+      scrollWheelTo('ivHourCol', h);
+      scrollWheelTo('ivMinCol', m);
+      scrollWheelTo('ivSecCol', s);
+      document.getElementById('intervalSwitch').checked = true;
+      await saveIntervalSettings();
+    }
+
+    function openAlarmModal() {
+      openModal('alarmModal');
+      setTimeout(() => {
+        scrollWheelTo('alHourCol', alValues.hour);
+        scrollWheelTo('alMinCol', alValues.minute);
+      }, 30);
+    }
+
+    async function createAlarm() {
+      const label = document.getElementById('alarmLabelInput').value.trim() || 'Su İçme Vakti';
+      appState = await api('/api/alarms', 'POST', { hour: alValues.hour, minute: alValues.minute, label });
+      closeModal('alarmModal');
+      renderAll();
+    }
+
+    async function toggleAlarm(id) {
+      appState = await api(`/api/alarms/${id}/toggle`, 'POST', {});
+      renderAll();
+    }
+
+    async function deleteAlarm(id) {
+      appState = await api(`/api/alarms/${id}`, 'DELETE');
+      renderAll();
+    }
+
+    function openProfileModal(isFirstSetup = false) {
+      document.getElementById('profileModalTitle').textContent = isFirstSetup ? '👋 Hoş Geldin! Profilini Oluştur' : '👤 Cihaz Profili';
+      document.getElementById('profNameInput').value = appState ? appState.profile.name : 'Benim Profilim';
+      document.getElementById('profGoalInput').value = appState ? appState.profile.daily_goal_ml : 3000;
+      openModal('profileModal');
+    }
+
+    async function saveProfile() {
+      const name = document.getElementById('profNameInput').value.trim() || 'Benim Profilim';
+      const daily_goal_ml = parseInt(document.getElementById('profGoalInput').value, 10) || 3000;
+      appState = await api('/api/profile', 'POST', { name, daily_goal_ml });
+      closeModal('profileModal');
+      renderAll();
+    }
+
+    async function switchDeviceCode() {
+      const newCode = document.getElementById('deviceIdInput').value.trim();
+      if (newCode.length < 8) { alert('Geçerli bir cihaz kodu girin.'); return; }
+      DEVICE_ID = newCode;
+      localStorage.setItem('su_device_id', DEVICE_ID);
+      document.cookie = `su_device_id=${encodeURIComponent(DEVICE_ID)}; max-age=94608000; path=/; SameSite=Lax`;
+      appState = await api('/api/state');
+      closeModal('profileModal');
+      renderAll();
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+      return outputArray;
+    }
+
+    async function enablePush() {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        alert('iPhone kullanıyorsanız önce Safari alt menüden "Paylaş → Ana Ekrana Ekle" diyerek uygulamayı masaüstüne ekleyin ve oradan açın!');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        alert('Bildirim izni verilmedi. iPhone Ayarlar → Bildirimler altından izin verebilirsiniz.');
+        return;
+      }
+      const reg = swRegistration || await navigator.serviceWorker.ready;
+      const vapidKey = appState && appState.vapid_public_key;
+      if (!vapidKey) {
+        alert('Sunucu VAPID anahtarı hazır değil.');
+        return;
+      }
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(vapidKey)
+      });
+      appState = await api('/api/push/subscribe', 'POST', { subscription: sub.toJSON() });
+      renderAll();
+      await sendTestPush();
+    }
+
+    async function sendTestPush() {
+      const res = await api('/api/push/test', 'POST', {});
+      if (!res.sent) {
+        alert('Önce "Bildirimleri Aç" butonuna basıp izin verin (iPhone’da Ana Ekrana eklenmiş olmalı).');
+      }
+    }
+
+    // Tick every second: midnight reset countdown + interval countdown + auto midnight refresh
+    setInterval(() => {
+      const now = new Date();
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      const diffSec = Math.max(0, Math.floor((midnight - now) / 1000));
+      const hh = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+      const ss = String(diffSec % 60).padStart(2, '0');
+      document.getElementById('midnightCountdown').textContent = `00:00 sıfırlamaya ${hh}:${mm}:${ss}`;
+
+      // If local date crossed midnight compared to loaded state, auto-refresh state!
+      if (appState) {
+        const localYmd = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+        if (localYmd !== appState.today && diffSec > 86380) {
+          api('/api/state').then(s => { appState = s; renderAll(); });
+        }
+        const iv = appState.interval;
+        const ivEl = document.getElementById('intervalCountdownText');
+        if (iv && iv.enabled && iv.next_trigger_ts > 0) {
+          const rem = Math.max(0, Math.ceil(iv.next_trigger_ts - Date.now() / 1000));
+          const rH = String(Math.floor(rem / 3600)).padStart(2,'0');
+          const rM = String(Math.floor((rem % 3600) / 60)).padStart(2,'0');
+          const rS = String(rem % 60).padStart(2,'0');
+          ivEl.textContent = `Sonraki bildirim: ${rH}:${rM}:${rS}`;
+          if (rem === 0) {
+            setTimeout(() => api('/api/state').then(s => { appState = s; renderAll(); }), 1500);
+          }
+        } else {
+          ivEl.textContent = 'Sayaç pasif';
+        }
+      }
+    }, 1000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        api('/api/state').then(s => { appState = s; renderAll(); });
+      }
+    });
+
+    (async function boot() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (!isStandalone) {
+        document.getElementById('pwaInstallBanner').classList.remove('hidden');
+      }
+
+      if ('serviceWorker' in navigator) {
+        try {
+          swRegistration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+        } catch (e) { console.warn('SW error', e); }
+      }
+
+      initWheel('ivHourCol', 23, 2, (v) => { ivValues.hours = v; if (document.getElementById('intervalSwitch').checked) saveIntervalSettings(); });
+      initWheel('ivMinCol', 59, 0, (v) => { ivValues.minutes = v; if (document.getElementById('intervalSwitch').checked) saveIntervalSettings(); });
+      initWheel('ivSecCol', 59, 0, (v) => { ivValues.seconds = v; if (document.getElementById('intervalSwitch').checked) saveIntervalSettings(); });
+      initWheel('alHourCol', 23, 8, (v) => { alValues.hour = v; });
+      initWheel('alMinCol', 59, 0, (v) => { alValues.minute = v; });
+
+      appState = await api('/api/state');
+      renderAll();
+
+      // First-time prompt to personalize profile (no login needed!)
+      if (!appState.profile.is_customized && !sessionStorage.getItem('su_asked_profile')) {
+        sessionStorage.setItem('su_asked_profile', '1');
+        openProfileModal(true);
+      }
+    })();
+  </script>
+</body>
+</html>
